@@ -17,15 +17,6 @@ func init() {
 			New: func() *reqf.Req {
 				return reqf.New()
 			},
-			InUse: func(r *reqf.Req) bool {
-				return r.IsLive()
-			},
-			Reuse: func(r *reqf.Req) *reqf.Req {
-				return r
-			},
-			Pool: func(r *reqf.Req) *reqf.Req {
-				return r
-			},
 		},
 		100,
 	)

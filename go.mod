@@ -2,7 +2,7 @@ module github.com/qydysky/biliApi
 
 go 1.27
 
-require github.com/qydysky/part v0.28.20261207184805
+require github.com/qydysky/part v0.28.20261207203951
 
 require (
 	github.com/dustin/go-humanize v1.0.1 // indirect

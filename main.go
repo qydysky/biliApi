@@ -79,7 +79,6 @@ func (t *biliApi) LikeReport(hitCount, uid, roomid, upUid int) (err error) {
 
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Url:                "https://api.live.bilibili.com/xlive/app-ucenter/v1/like_info_v3/like/likeReportV3",
 		PostStr:            fmt.Sprintf("click_time=%d&uid=%d&room_id=%d&anchor_id=%d&csrf=%s&csrf_token=%s&visit_id=", hitCount, uid, roomid, upUid, csrf, csrf),
@@ -191,7 +190,6 @@ func (t *biliApi) LiveHtml(Roomid int) (err error, res struct {
 }) {
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Header: map[string]string{
 			`Host`:            `live.bilibili.com`,
@@ -380,7 +378,6 @@ func (t *biliApi) SearchUP(s string) (err error, res []struct {
 
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Method:             "GET",
 		Url:                "https://api.bilibili.com/x/web-interface/wbi/search/type?" + query,
@@ -452,7 +449,6 @@ func (t *biliApi) SearchUP(s string) (err error, res []struct {
 func (t *biliApi) GetHisDanmu(Roomid int) (err error, res []string) {
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Url: "https://api.live.bilibili.com/xlive/web-room/v1/dM/gethistory?roomid=" + strconv.Itoa(Roomid),
 		Header: map[string]string{
@@ -502,7 +498,6 @@ func (t *biliApi) GetHisDanmu(Roomid int) (err error, res []string) {
 func (t *biliApi) IsConnected() (err error) {
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 	return req.Reqf(reqf.Rval{
 		Url:                "https://www.bilibili.com",
 		Proxy:              t.proxy,
@@ -547,7 +542,6 @@ func (t *biliApi) GetFollowing() (err error, res []struct {
 			Retry:              2,
 		})
 		if err != nil {
-			req.Fin()
 			return
 		}
 		var j struct {
@@ -570,7 +564,6 @@ func (t *biliApi) GetFollowing() (err error, res []struct {
 			return nil
 		})
 		req.ResponUnmarshal(json.Unmarshal, &j)
-		req.Fin()
 		if err != nil {
 			return
 		} else if j.Code != 0 {
@@ -619,7 +612,6 @@ func (t *biliApi) QueryContributionRank(upUid int, roomid int) (err error, Onlin
 			query = queryE
 		}
 
-		defer req.Fin()
 		err = req.Reqf(reqf.Rval{
 			Url: "https://api.live.bilibili.com/xlive/general-interface/v1/rank/queryContributionRank?" + query,
 			Header: map[string]string{
@@ -674,7 +666,6 @@ func (t *biliApi) GetOnlineGoldRank(upUid int, roomid int) (err error, OnlineNum
 	// api getOnlineGoldRank
 	{
 
-		defer req.Fin()
 		err = req.Reqf(reqf.Rval{
 			Url: fmt.Sprintf("https://api.live.bilibili.com/xlive/general-interface/v1/rank/getOnlineGoldRank?ruid=%d&roomId=%d&page=1&pageSize=10", upUid, roomid),
 			Header: map[string]string{
@@ -738,7 +729,6 @@ func (t *biliApi) RoomEntryAction(Roomid int) (err error) {
 
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 
 	err = req.Reqf(reqf.Rval{
 		Url:     `https://api.live.bilibili.com/xlive/web-room/v1/index/roomEntryAction`,
@@ -797,7 +787,6 @@ func (t *biliApi) GetHisStream() (err error, res []struct {
 	}
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Url: `https://api.bilibili.com/x/web-interface/history/cursor?type=live&ps=10`,
 		Header: map[string]string{
@@ -890,7 +879,6 @@ func (t *biliApi) Silver2coin() (err error, Message string) {
 	}
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Url:     `https://api.live.bilibili.com/xlive/revenue/v1/wallet/silver2coin`,
 		PostStr: url.PathEscape(fmt.Sprintf("csrf_token=%s&csrf=%s", csrf, csrf)),
@@ -945,7 +933,6 @@ func (t *biliApi) GetWalletRule() (err error, Silver2CoinPrice int) {
 
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Url: `https://api.live.bilibili.com/xlive/revenue/v1/wallet/getRule`,
 		Header: map[string]string{
@@ -1005,7 +992,6 @@ func (t *biliApi) GetWalletStatus() (err error, res struct {
 	}
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Url: `https://api.live.bilibili.com/xlive/revenue/v1/wallet/getStatus`,
 		Header: map[string]string{
@@ -1074,7 +1060,6 @@ func (t *biliApi) GetBagList(Roomid int) (err error, res []struct {
 
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 
 	err = req.Reqf(reqf.Rval{
 		Url: `https://api.live.bilibili.com/xlive/web-room/v1/gift/bag_list?t=` + strconv.Itoa(int(time.Now().UnixNano()/int64(time.Millisecond))) + `&room_id=` + strconv.Itoa(Roomid),
@@ -1139,7 +1124,6 @@ func (t *biliApi) GetBagList(Roomid int) (err error, res []struct {
 func (t *biliApi) GetLiveBuvid(Roomid int) (err error) {
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Url: fmt.Sprintf("https://api.live.bilibili.com/live/getRoomKanBanModel?roomid=%d", Roomid),
 		Header: map[string]string{
@@ -1173,7 +1157,6 @@ func (t *biliApi) GetLiveBuvid(Roomid int) (err error) {
 func (t *biliApi) GetOtherCookies() (err error) {
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Url: `https://www.bilibili.com/`,
 		Header: map[string]string{
@@ -1202,7 +1185,6 @@ func (t *biliApi) DoSign() (err error, HadSignDays int) {
 	}
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Url: `https://api.live.bilibili.com/xlive/web-ucenter/v1/sign/DoSign`,
 		Header: map[string]string{
@@ -1259,7 +1241,6 @@ func (t *biliApi) GetWebGetSignInfo() (err error, Status int) {
 
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Url: `https://api.live.bilibili.com/xlive/web-ucenter/v1/sign/WebGetSignInfo`,
 		Header: map[string]string{
@@ -1336,7 +1317,6 @@ func (t *biliApi) SetFansMedal(medalId int) (err error) {
 
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Url:     post_url,
 		PostStr: post_str,
@@ -1413,7 +1393,6 @@ func (t *biliApi) GetFansMedal(RoomID, TargetID int) (err error, res []struct {
 			Retry:              2,
 		})
 		if err != nil {
-			r.Fin()
 			return
 		}
 
@@ -1464,7 +1443,6 @@ func (t *biliApi) GetFansMedal(RoomID, TargetID int) (err error, res []struct {
 			return nil
 		})
 		err = r.ResponUnmarshal(json.Unmarshal, &j)
-		r.Fin()
 		if err != nil {
 			return
 		} else if j.Code != 0 {
@@ -1556,7 +1534,6 @@ func (t *biliApi) GetWearedMedal(uid, upUid int) (err error, res struct {
 
 	r := t.pool.Get()
 	defer t.pool.Put(r)
-	defer r.Fin()
 	err = r.Reqf(reqf.Rval{
 		Url:     `https://api.live.bilibili.com/live_user/v1/UserInfo/get_weared_medal`,
 		PostStr: fmt.Sprintf("source=1&uid=%d&target_id=%d&csrf_token=%s&csrf=%s&visit_id=", uid, upUid, csrf, csrf),
@@ -1645,7 +1622,6 @@ func (t *biliApi) GetNav() (err error, res struct {
 
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Url: `https://api.bilibili.com/x/web-interface/nav`,
 		Header: map[string]string{
@@ -1724,7 +1700,6 @@ func (t *biliApi) GenWebTicket() (err error) {
 
 	query := fmt.Sprintf("key_id=ec02&hexsign=%s&context[ts]=%s&csrf=%s", fmt.Sprintf("%x", mac.Sum(nil)[:32]), ts, csrf)
 
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Method: "POST",
 		Url:    `https://api.bilibili.com/bapis/bilibili.api.ticket.v1.Ticket/GenWebTicket?` + query,
@@ -1785,7 +1760,6 @@ func (t *biliApi) GenWebTicket() (err error) {
 func (t *biliApi) GetGuardNum(upUid int, roomid int) (err error, GuardNum int) {
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 
 	err = req.Reqf(reqf.Rval{
 		Url: fmt.Sprintf(`https://api.live.bilibili.com/xlive/app-room/v2/guardTab/topList?roomid=%d&page=1&ruid=%d&page_size=29`, roomid, upUid),
@@ -1844,7 +1818,6 @@ func (t *biliApi) GetGuardNum(upUid int, roomid int) (err error, GuardNum int) {
 func (t *biliApi) GetPopularAnchorRank(uid int, upUid int, roomid int) (err error, note string) {
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 
 	err = req.Reqf(reqf.Rval{
 		Url: fmt.Sprintf(`https://api.live.bilibili.com/xlive/general-interface/v1/rank/getPopularAnchorRank?uid=%d&ruid=%d&clientType=2`, uid, upUid),
@@ -1908,7 +1881,6 @@ func (t *biliApi) GetPopularAnchorRank(uid int, upUid int, roomid int) (err erro
 func (t *biliApi) GetDanmuMedalAnchorInfo(Uid string, Roomid int) (err error, rface string) {
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 
 	err = req.Reqf(reqf.Rval{
 		Url: "https://api.live.bilibili.com/xlive/web-room/v1/index/getDanmuMedalAnchorInfo?ruid=" + Uid,
@@ -1970,7 +1942,6 @@ func (t *biliApi) GetDanmuInfo(Roomid int) (err error, res struct {
 		query = queryE
 	}
 
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Url: "https://api.live.bilibili.com/xlive/web-room/v1/index/getDanmuInfo?" + query,
 		Header: map[string]string{
@@ -2061,7 +2032,6 @@ func (t *biliApi) GetRoomPlayInfo(Roomid int, Qn int) (err error, res struct {
 }) {
 	req := t.pool.Get()
 	defer t.pool.Put(req)
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Url: fmt.Sprintf("https://api.live.bilibili.com/xlive/web-room/v2/index/getRoomPlayInfo?protocol=0,1&format=0,1,2&codec=0,1,2&qn=%d&platform=web&ptype=8&dolby=5&panorama=1&room_id=%d", Qn, Roomid),
 		Header: map[string]string{
@@ -2248,7 +2218,6 @@ func (t *biliApi) GetInfoByRoom(Roomid int) (err error, res struct {
 		query = queryE
 	}
 
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Url: "https://api.live.bilibili.com/xlive/web-room/v1/index/getInfoByRoom?" + query,
 		Header: map[string]string{
@@ -2717,7 +2686,6 @@ func (t *biliApi) GetRoomBaseInfo(Roomid int) (err error, res struct {
 	req := t.pool.Get()
 	defer t.pool.Put(req)
 
-	defer req.Fin()
 	err = req.Reqf(reqf.Rval{
 		Url: fmt.Sprintf("https://api.live.bilibili.com/xlive/web-room/v1/index/getRoomBaseInfo?req_biz=link-center&room_ids=%d", Roomid),
 		Header: map[string]string{
@@ -2808,7 +2776,6 @@ func (t *biliApi) GetRoomBaseInfo(Roomid int) (err error, res struct {
 func (t *biliApi) LoginQrPoll(QrcodeKey string) (err error, code int) {
 	r := t.pool.Get()
 	defer t.pool.Put(r)
-	defer r.Fin()
 	if e := r.Reqf(reqf.Rval{
 		Url:                `https://passport.bilibili.com/x/passport-login/web/qrcode/poll?qrcode_key=` + QrcodeKey + `&source=main-fe-header`,
 		Proxy:              t.proxy,
@@ -2862,7 +2829,6 @@ func (t *biliApi) SetDisableSystemProxy(disableSystemProxy bool) {
 func (t *biliApi) LoginQrCode() (err error, imgUrl string, QrcodeKey string) {
 	r := t.pool.Get()
 	defer t.pool.Put(r)
-	defer r.Fin()
 	if e := r.Reqf(reqf.Rval{
 		Url:                `https://passport.bilibili.com/x/passport-login/web/qrcode/generate?source=main-fe-header`,
 		Proxy:              t.proxy,
@@ -2923,7 +2889,6 @@ func (t *biliApi) Logout() error {
 		return ErrNoLogin
 	}
 
-	defer r.Fin()
 	if e := r.Reqf(reqf.Rval{
 		Url: `https://passport.bilibili.com/login/exit/v2`,
 		Header: map[string]string{
